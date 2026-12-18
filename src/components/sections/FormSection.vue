@@ -224,13 +224,17 @@ const submitClass = computed(() =>
             <select
               v-else-if="field.type === 'select'"
               :id="fieldId(field.name)"
-              v-model="values[field.name]"
+              :value="values[field.name] ?? ''"
+              @change="values[field.name] = ($event.target as HTMLSelectElement).value"
               :name="field.name"
               :required="field.required"
               :aria-invalid="Boolean(errors[field.name])"
               :aria-describedby="errors[field.name] ? errorId(field.name) : undefined"
               :class="inputClass"
             >
+              <!-- Not v-model: an untouched field's value is undefined, which
+                   matches no option, so Vue selected none and the box showed
+                   blank instead of this prompt once the page's script ran. -->
               <option value="">Please choose…</option>
               <option v-for="opt in field.options" :key="opt" :value="opt">{{ opt }}</option>
             </select>
